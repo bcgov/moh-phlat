@@ -27,10 +27,13 @@ public class PlrDataLoad {
 	public PlrLoadResults loadPlrViaEsb(Control control, ProcessData processData) {
 		
 		PlrLoadResults maintainResults = new PlrLoadResults();
-		
+
+		// Check for address-change before loading to PLR
+		boolean isPhysicalAddressChg = isPhysicalAddressNewOrChg(processData); // || isCivicAddressNewOrChg(processData);
+
 		// Facility Load
 		if (control.getLoadTypeFacility()) {
-			if (!StringUtils.hasText(processData.getFacIfcId())) {
+		 	if (isPhysicalAddressChg || !StringUtils.hasText(processData.getFacIfcId())) {
 				MaintainFacilityResponse facilityResponse = createFacility(control, processData);
 				maintainResults.setFacilityResult(facilityResponse);
 			} else {
@@ -38,6 +41,7 @@ public class PlrDataLoad {
 				maintainResults.setFacilityResult(new MaintainFacilityResponse(true));
 			}
 		}
+
 		// HDS Load
 		if (control.getLoadTypeHds()) {
 			if (StringUtils.hasText(processData.getFacIfcId())
@@ -58,7 +62,7 @@ public class PlrDataLoad {
 			}
 		}
 		//OF Relationship Load
-		if (control.getLoadTypeOFRelationship()
+		if (control.getLoadTypeOFRelationship() && isPhysicalAddressChg
 				&& StringUtils.hasText(processData.getFacIfcId())
 				&& StringUtils.hasText(processData.getHdsIpcId())) {
 			OFRelationshipResponse ofResponse = createOFRelationship(control, processData);
@@ -69,7 +73,8 @@ public class PlrDataLoad {
 		}
 		return maintainResults;
 	}
-	
+
+
 	private MaintainFacilityResponse createFacility(Control control, ProcessData processData) {
 		
 		MaintainFacilityRequest maintainFacilityRequest = new MaintainFacilityRequest(processData);
@@ -110,4 +115,53 @@ public class PlrDataLoad {
     private boolean isHdsUpdate(String recordAction) {
         return StringUtils.hasText(recordAction) && !ADD.equals(recordAction);
     }
+
+	private boolean isHdsPhysicalAddressUpdate(String physicalAddressGroupAction) {
+		return StringUtils.hasText(physicalAddressGroupAction)
+				&& !physicalAddressGroupAction.equalsIgnoreCase(ADD);
+	}
+
+	/**
+	* Checks if the physical address is new or changed by comparing physical address fields.
+	* @param processData the ProcessData
+	* @return true if the physical address is new or changed, false otherwise.
+	* */
+	private boolean isPhysicalAddressNewOrChg(ProcessData processData) {
+		// New HDS address or check if address has changed in case of update
+		// Postal code, province and purpose code - to be excluded from address-change check
+		return !isHdsUpdate(processData.getRecordAction()) || (isHdsUpdate(processData.getRecordAction())
+				&& isHdsPhysicalAddressUpdate(processData.getPhysicalAddressGroupAction()) &&
+				!(processData.getPhysicalAddr1().equalsIgnoreCase(processData.getPlrPhysicalAddr1())
+						&& processData.getPhysicalAddr2().equalsIgnoreCase(processData.getPlrPhysicalAddr2())
+						&& processData.getPhysicalAddr3().equalsIgnoreCase(processData.getPlrPhysicalAddr3())
+						&& processData.getPhysicalAddr4().equalsIgnoreCase(processData.getPlrPhysicalAddr4())
+						&& processData.getPhysicalCity().equals(processData.getPlrPhysicalCity())));
+	}
+
+
+	/**
+	 * Checks if the Civic address is new or changed by comparing Civic address fields.
+	 * @param processData the ProcessData
+	 * @return true if the Civic address is new or changed, false otherwise.
+	 * */
+	private boolean isCivicAddressNewOrChg(ProcessData processData) {
+		boolean isCivicAddressNewOrChg = false;
+
+		if (!isHdsUpdate(processData.getRecordAction()) || isHdsUpdate(processData.getRecordAction())) {
+			String[] civicAddrParts = StringUtils.hasText(processData.getFacCivicAddr())
+					&& processData.getFacCivicAddr().contains(",") ?
+					processData.getFacCivicAddr().split(",") : new String[0];
+
+			String civicAddrLine1 = civicAddrParts.length > 0 && StringUtils.hasText(civicAddrParts[0])
+					? civicAddrParts[0] : "";
+			String civicAddrCity = civicAddrParts.length > 1 && StringUtils.hasText(civicAddrParts[1])
+					? civicAddrParts[1] : "";
+
+			if (!(civicAddrLine1.equalsIgnoreCase(processData.getPlrPhysicalAddr1())
+					&& civicAddrCity.equals(processData.getPlrPhysicalCity()))) {
+				isCivicAddressNewOrChg = true;
+			}
+		}
+		return isCivicAddressNewOrChg;
+	}
 }
