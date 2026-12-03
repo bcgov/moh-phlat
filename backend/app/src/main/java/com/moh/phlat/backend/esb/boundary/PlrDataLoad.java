@@ -122,19 +122,34 @@ public class PlrDataLoad {
 	}
 
 	/**
-	* Checks if the physical address is new or changed by comparing physical address fields.
-	* @param processData the ProcessData
-	* @return true if the physical address is new or changed, false otherwise.
-	* */
+	 * Checks if the physical address is new or changed by comparing physical address fields.
+	 * Compares Null values as empty String and trims the values before comparison.
+	 *
+	 * @param processData the ProcessData
+	 * @return true if the physical address is new or changed, false otherwise.
+	 */
 	private boolean isPhysicalAddressNewOrChg(ProcessData processData) {
 		// New HDS address or check if address has changed in case of update
 		// Postal code, province and purpose code - to be excluded from address-change check
 		return !isHdsUpdate(processData.getRecordAction()) || (isHdsUpdate(processData.getRecordAction())
 				&& isHdsPhysicalAddressUpdate(processData.getPhysicalAddressGroupAction()) &&
-				!(processData.getPhysicalAddr1().equalsIgnoreCase(processData.getPlrPhysicalAddr1())
-						&& processData.getPhysicalAddr2().equalsIgnoreCase(processData.getPlrPhysicalAddr2())
-						&& processData.getPhysicalAddr3().equalsIgnoreCase(processData.getPlrPhysicalAddr3())
-						&& processData.getPhysicalAddr4().equalsIgnoreCase(processData.getPlrPhysicalAddr4())
-						&& processData.getPhysicalCity().equals(processData.getPlrPhysicalCity())));
+				!(formatString(processData.getPhysicalAddr1()).equalsIgnoreCase(formatString(processData.getPlrPhysicalAddr1()))
+						&& formatString(processData.getPhysicalAddr2()).equalsIgnoreCase(formatString(processData.getPlrPhysicalAddr2()))
+						&& formatString(processData.getPhysicalAddr3()).equalsIgnoreCase(formatString(processData.getPlrPhysicalAddr3()))
+						&& formatString(processData.getPhysicalAddr4()).equalsIgnoreCase(formatString(processData.getPlrPhysicalAddr4()))
+						&& formatString(processData.getPhysicalCity()).equals(formatString(processData.getPlrPhysicalCity()))));
+	}
+
+	/**
+	 * Formats the input string by replacing with empty String and trims
+	 *
+	 * @param value the string to format
+	 * @return the formatted string, or empty String if the input is null.
+	 */
+	private String formatString(String value) {
+		if (value == null) {
+			return "";
+		}
+		return value.trim();
 	}
 }

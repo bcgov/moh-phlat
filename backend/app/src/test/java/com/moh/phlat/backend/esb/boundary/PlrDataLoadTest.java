@@ -26,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
@@ -210,6 +209,21 @@ class PlrDataLoadTest {
         setPLRPhysicalAddressFromDB(processData);
 
         processData.setPhysicalCity("Victoria");
+
+        assertTrue((boolean) callPrivateMethod(processData, "isPhysicalAddressNewOrChg"));
+    }
+
+    @Test
+    public void testHDSUpdate_Add2Change_DBaddr2Null() throws Exception {
+        ProcessData processData = createProcessDataForPhysicalAddressChg();
+        processData.setRecordAction("CHG");
+        processData.setPhysicalAddressGroupAction("CHG");
+        processData.setHdsIpcId("IPC.1234.BC.PRS");
+        processData.setHdsCpnId("CPN.1234.BC.PRS");
+
+        //To Sync from DB
+        setPLRPhysicalAddressFromDB(processData);
+        processData.setPlrPhysicalAddr2(null);
 
         assertTrue((boolean) callPrivateMethod(processData, "isPhysicalAddressNewOrChg"));
     }
