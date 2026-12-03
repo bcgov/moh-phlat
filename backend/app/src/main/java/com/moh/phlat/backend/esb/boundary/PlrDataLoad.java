@@ -137,7 +137,7 @@ public class PlrDataLoad {
 						&& formatString(processData.getPhysicalAddr2()).equalsIgnoreCase(formatString(processData.getPlrPhysicalAddr2()))
 						&& formatString(processData.getPhysicalAddr3()).equalsIgnoreCase(formatString(processData.getPlrPhysicalAddr3()))
 						&& formatString(processData.getPhysicalAddr4()).equalsIgnoreCase(formatString(processData.getPlrPhysicalAddr4()))
-						&& formatString(processData.getPhysicalCity()).equals(formatString(processData.getPlrPhysicalCity()))));
+						&& formatString(processData.getPhysicalCity()).equalsIgnoreCase(formatString(processData.getPlrPhysicalCity()))));
 	}
 
 	/**
