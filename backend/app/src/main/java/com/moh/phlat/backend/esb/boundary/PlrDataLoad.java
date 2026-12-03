@@ -29,11 +29,11 @@ public class PlrDataLoad {
 		PlrLoadResults maintainResults = new PlrLoadResults();
 
 		// Check for address-change before loading to PLR
-		boolean isPhysicalAddressChg = isPhysicalAddressNewOrChg(processData); // || isCivicAddressNewOrChg(processData);
+		boolean isPhysicalAddressChg = isPhysicalAddressNewOrChg(processData);
 
 		// Facility Load
 		if (control.getLoadTypeFacility()) {
-		 	if (isPhysicalAddressChg || !StringUtils.hasText(processData.getFacIfcId())) {
+			if (isPhysicalAddressChg || !StringUtils.hasText(processData.getFacIfcId())) {
 				MaintainFacilityResponse facilityResponse = createFacility(control, processData);
 				maintainResults.setFacilityResult(facilityResponse);
 			} else {
@@ -136,32 +136,5 @@ public class PlrDataLoad {
 						&& processData.getPhysicalAddr3().equalsIgnoreCase(processData.getPlrPhysicalAddr3())
 						&& processData.getPhysicalAddr4().equalsIgnoreCase(processData.getPlrPhysicalAddr4())
 						&& processData.getPhysicalCity().equals(processData.getPlrPhysicalCity())));
-	}
-
-
-	/**
-	 * Checks if the Civic address is new or changed by comparing Civic address fields.
-	 * @param processData the ProcessData
-	 * @return true if the Civic address is new or changed, false otherwise.
-	 * */
-	private boolean isCivicAddressNewOrChg(ProcessData processData) {
-		boolean isCivicAddressNewOrChg = false;
-
-		if (!isHdsUpdate(processData.getRecordAction()) || isHdsUpdate(processData.getRecordAction())) {
-			String[] civicAddrParts = StringUtils.hasText(processData.getFacCivicAddr())
-					&& processData.getFacCivicAddr().contains(",") ?
-					processData.getFacCivicAddr().split(",") : new String[0];
-
-			String civicAddrLine1 = civicAddrParts.length > 0 && StringUtils.hasText(civicAddrParts[0])
-					? civicAddrParts[0] : "";
-			String civicAddrCity = civicAddrParts.length > 1 && StringUtils.hasText(civicAddrParts[1])
-					? civicAddrParts[1] : "";
-
-			if (!(civicAddrLine1.equalsIgnoreCase(processData.getPlrPhysicalAddr1())
-					&& civicAddrCity.equals(processData.getPlrPhysicalCity()))) {
-				isCivicAddressNewOrChg = true;
-			}
-		}
-		return isCivicAddressNewOrChg;
 	}
 }
