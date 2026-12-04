@@ -1,5 +1,7 @@
 package com.moh.phlat.backend.esb.boundary;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -14,6 +16,7 @@ import com.moh.phlat.backend.esb.json.PlrLoadResults;
 import com.moh.phlat.backend.model.Control;
 import com.moh.phlat.backend.model.ProcessData;
 import static com.moh.phlat.backend.databc.util.Constants.ADD;
+import static com.moh.phlat.backend.esb.util.PlrDataLoadUtils.formatString;
 
 import lombok.Getter;
 
@@ -23,13 +26,19 @@ public class PlrDataLoad {
 	@Autowired
 	@Getter
 	private PlrEsbBoundary plrEsbBoundary;
-	
+
+	private static final Logger logger = LoggerFactory.getLogger(PlrDataLoad.class);
+
 	public PlrLoadResults loadPlrViaEsb(Control control, ProcessData processData) {
 		
 		PlrLoadResults maintainResults = new PlrLoadResults();
 
 		// Check for address-change before loading to PLR
 		boolean isPhysicalAddressChg = isPhysicalAddressNewOrChg(processData);
+
+		if (isPhysicalAddressChg) {
+			logger.info("Physical Address has changed and is a different value than PLR. {}", processData.getPhysicalAddr1());
+		}
 
 		// Facility Load
 		if (control.getLoadTypeFacility()) {
@@ -138,18 +147,5 @@ public class PlrDataLoad {
 						&& formatString(processData.getPhysicalAddr3()).equalsIgnoreCase(formatString(processData.getPlrPhysicalAddr3()))
 						&& formatString(processData.getPhysicalAddr4()).equalsIgnoreCase(formatString(processData.getPlrPhysicalAddr4()))
 						&& formatString(processData.getPhysicalCity()).equalsIgnoreCase(formatString(processData.getPlrPhysicalCity()))));
-	}
-
-	/**
-	 * Formats the input string by replacing with empty String and trims
-	 *
-	 * @param value the string to format
-	 * @return the formatted string, or empty String if the input is null.
-	 */
-	private String formatString(String value) {
-		if (value == null) {
-			return "";
-		}
-		return value.trim();
 	}
 }
