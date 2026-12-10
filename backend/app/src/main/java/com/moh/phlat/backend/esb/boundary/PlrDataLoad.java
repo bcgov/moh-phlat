@@ -74,8 +74,13 @@ public class PlrDataLoad {
 		if (control.getLoadTypeOFRelationship() && isPhysicalAddressChg
 				&& StringUtils.hasText(processData.getFacIfcId())
 				&& StringUtils.hasText(processData.getHdsIpcId())) {
-			OFRelationshipResponse ofResponse = createOFRelationship(control, processData);
-			maintainResults.setOFResult(ofResponse);
+			if (isPhysicalAddressChg) {
+				OFRelationshipResponse ofResponse = createOFRelationship(control, processData);
+				maintainResults.setOFResult(ofResponse);
+			} else {
+				// When Physical address is not changed; mark as loaded and skip
+				maintainResults.setOFResult(new OFRelationshipResponse(true));
+			}
 		} else {
 			// Facility and/or HDS are missing; mark as not loaded and skip
 			maintainResults.setOFResult(new OFRelationshipResponse(false));
