@@ -71,7 +71,7 @@ public class PlrDataLoad {
 			}
 		}
 		//OF Relationship Load
-		if (control.getLoadTypeOFRelationship() && isPhysicalAddressChg
+		if (control.getLoadTypeOFRelationship()
 				&& StringUtils.hasText(processData.getFacIfcId())
 				&& StringUtils.hasText(processData.getHdsIpcId())) {
 			if (isPhysicalAddressChg) {
